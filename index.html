@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hands of Harmony — Maestro Edition</title>
+
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #04050d; }
+    main { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    #intro {
+      position: fixed; inset: 0; z-index: 10; overflow-y: auto;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at 50% 30%, rgba(30,40,95,.85), rgba(3,4,12,.97));
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: #eef0ff;
+      transition: opacity .8s ease;
+    }
+    #intro.hide { opacity: 0; pointer-events: none; }
+
+    .card { max-width: 960px; width: calc(100% - 40px); text-align: center; padding: 20px; margin: auto; }
+    h1 { font-size: clamp(34px, 6vw, 64px); margin: 0; letter-spacing: .06em; font-weight: 700;
+         background: linear-gradient(90deg, #ffd479, #ff9a6b 45%, #8fe3ff); -webkit-background-clip: text;
+         background-clip: text; color: transparent; }
+    .sub { margin: 6px 0 18px; letter-spacing: .4em; font-size: 13px; color: #ffd479; }
+    .lead { font-size: 16px; line-height: 1.55; color: #c9cdf0; margin: 0 auto 22px; max-width: 660px; }
+
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; text-align: left; }
+    .col { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 14px 16px; }
+    .col h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .18em; color: #ffd479; }
+    .col ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #d6d9f5; }
+    .col b { color: #fff; font-weight: 600; }
+
+    button {
+      font: inherit; cursor: pointer; border: none; border-radius: 999px;
+      padding: 15px 34px; font-size: 16px; font-weight: 600; letter-spacing: .08em;
+      background: linear-gradient(90deg, #ffd479, #ff9a6b); color: #1a1230;
+      box-shadow: 0 8px 30px rgba(255,170,100,.35); transition: transform .15s ease;
+    }
+    button:hover { transform: translateY(-2px); }
+    button.ghost { background: transparent; color: #c9cdf0; border: 1px solid rgba(255,255,255,.25);
+                   box-shadow: none; margin-left: 10px; padding: 14px 24px; font-size: 14px; }
+    .tip { margin-top: 20px; font-size: 12.5px; color: #8a8fbf; line-height: 1.6; }
+
+    @media (max-width: 800px) {
+      .cols { grid-template-columns: 1fr; }
+      button.ghost { margin: 12px 0 0; }
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@1.2.1/dist/ml5.min.js"></script>
+</head>
+<body>
+  <main></main>
+
+  <div id="intro">
+    <div class="card">
+      <h1>HANDS OF HARMONY</h1>
+      <div class="sub">MAESTRO EDITION</div>
+      <p class="lead">
+        Step onto the podium. Your webcam tracks both hands, including every finger, and turns
+        each gesture into music for a full orchestra: violins, violas, cellos and basses, flute,
+        oboe, clarinet and bassoon, French horns, trumpets, trombones and tuba, a choir with pipe
+        organ, harp, piano, celesta and glockenspiel, plus timpani and a full percussion section.
+      </p>
+
+      <div class="cols">
+        <div class="col">
+          <h3>RIGHT HAND · BATON</h3>
+          <ul>
+            <li><b>Strike down and stop</b>: a beat (tempo follows you)</li>
+            <li><b>Height</b>: dynamics, pp to fff</li>
+            <li><b>Finger spread</b>: fist = staccato (strings turn pizzicato), half open = portato, open palm = legato</li>
+            <li><b>Tilt</b>: darker / brighter tone (the choir sings oo / ah / eh); tilt far for minor / major</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>LEFT HAND · CUES</h3>
+          <ul>
+            <li><b>Position</b>: pick a section</li>
+            <li><b>Height</b>: its volume</li>
+            <li><b>Fist</b>: cut it off</li>
+            <li><b>One finger</b>: solo it (others duck)</li>
+            <li><b>Pinch (OK sign)</b>: mute / unmute (sordino)</li>
+            <li><b>Roll</b>: pan it left or right</li>
+            <li><b>Push / pull</b>: closer = drier, farther = more reverb</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>BOTH HANDS &amp; KEYS</h3>
+          <ul>
+            <li><b>Hands together</b>: TUTTI and cymbal crash</li>
+            <li>1–4 piece · Q W E R T Y U sections</li>
+            <li>Shift + Q…U: mute a section</li>
+            <li>[ ] articulation · B mood · ↑ ↓ dynamics</li>
+            <li>M mirror · C camera ghost · F fullscreen · H help · L lighter audio</li>
+          </ul>
+        </div>
+      </div>
+
+      <button id="startBtn">TAKE THE PODIUM</button>
+      <button id="kbBtn" class="ghost">Keyboard &amp; mouse mode (no camera)</button>
+
+      <p class="tip">
+        Open this page from <b>http://localhost</b> or <b>https</b> (browsers block the camera on file://).<br>
+        Chrome or Edge recommended. Video is processed on your device and never uploaded.
+      </p>
+    </div>
+  </div>
+
+  <script src="sketch.js"></script>
+</body>
+</html>
